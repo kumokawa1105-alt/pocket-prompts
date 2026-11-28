@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>引き寄せポケット返信プロンプト</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --text: #1f1f1f;
+    --muted: #6b6b6b;
+    --border: #e3e0da;
+    --accent: #b8860b;
+    --accent-soft: #fbf3df;
+    --code-bg: #1e1e24;
+    --code-text: #e8e6e3;
+    --ok: #2e7d4f;
+    --warn-bg: #fff4e5;
+    --warn-text: #8a4b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141416;
+      --surface: #1d1d21;
+      --text: #ececec;
+      --muted: #9a9a9a;
+      --border: #2e2e34;
+      --accent: #e0b04a;
+      --accent-soft: #2a2416;
+      --code-bg: #0f0f12;
+      --code-text: #e8e6e3;
+      --ok: #5fc38a;
+      --warn-bg: #2b2112;
+      --warn-text: #f0b866;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141416;
+    --surface: #1d1d21;
+    --text: #ececec;
+    --muted: #9a9a9a;
+    --border: #2e2e34;
+    --accent: #e0b04a;
+    --accent-soft: #2a2416;
+    --code-bg: #0f0f12;
+    --code-text: #e8e6e3;
+    --ok: #5fc38a;
+    --warn-bg: #2b2112;
+    --warn-text: #f0b866;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding-block: 32px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  header h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+  nav.tabs {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
+    display: flex; gap: 8px;
+    margin: 24px -16px 24px; padding: 12px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  nav.tabs button {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: .9rem;
+    cursor: pointer;
+  }
+  nav.tabs a.tab-link {
+    flex-shrink: 0; display: inline-flex; align-items: center;
+    border: 1px solid var(--border); color: var(--text); background: var(--surface);
+    padding: 8px 16px; border-radius: 999px; font-size: .9rem; text-decoration: none; line-height: normal;
+  }
+  nav.tabs button[aria-selected="true"] {
+    background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
+  }
+
+  section.panel { display: none; }
+  section.panel.active { display: block; }
+  .panel-head { margin-bottom: 16px; }
+  .panel-head h2 { font-size: 1.2rem; margin: 0 0 4px; }
+  .panel-head p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+  .seg {
+    display: flex; margin-bottom: 20px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 4px;
+  }
+  .seg button {
+    flex: 1; border: none; background: transparent; color: var(--muted);
+    padding: 10px 8px; border-radius: 7px; cursor: pointer;
+    font-size: .95rem; font-weight: 600;
+  }
+  .seg button.on { background: var(--accent-soft); color: var(--accent); }
+  .mode[hidden] { display: none; }
+
+  .group { margin-bottom: 28px; }
+  .group-head {
+    display: flex; align-items: baseline; gap: 10px;
+    margin: 0 0 12px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+  }
+  .group-head h4 { margin: 0; font-size: 1rem; }
+  .group-head span { color: var(--muted); font-size: .82rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .card-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 14px 16px 12px;
+  }
+  .card-head h3 { font-size: 1rem; margin: 0; }
+  .card-head .note { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  .step {
+    display: inline-block; margin-bottom: 4px;
+    font-size: .72rem; font-weight: 700; letter-spacing: .05em;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .step + .step { margin-left: 6px; }
+  .step.sample { color: var(--muted); background: var(--bg); border: 1px solid var(--border); }
+  .link-list {
+    display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .link-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+  .link-row + .link-row { border-top: 1px solid var(--border); }
+  .link-row a { flex: 1; min-width: 0; display: flex; flex-direction: column; text-decoration: none; color: var(--text); }
+  .link-row a:hover strong { color: var(--accent); text-decoration: underline; }
+  .link-row a span { font-size: .75rem; color: var(--muted); }
+  .link-row .edit-btn { flex-shrink: 0; }
+  .sort-toggle { margin-left: auto; display: flex; gap: 4px; }
+  .sort-toggle button {
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    font-size: .78rem; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .sort-toggle button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .link-tag {
+    display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 4px; vertical-align: 1px;
+    font-style: normal; font-size: .72rem; font-weight: 700;
+    color: var(--accent); background: var(--accent-soft);
+  }
+  .link-row .edit-btn.done { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .doc-link {
+    display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px;
+    padding: 12px 16px; border-radius: 12px; text-decoration: none;
+    background: var(--surface); border: 1px solid var(--border); color: var(--accent); font-weight: 700;
+  }
+  .doc-link:hover { border-color: var(--accent); }
+  .doc-link span { font-size: .75rem; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+  .flow { display: flex; flex-direction: column; align-items: stretch; }
+  .flow-box {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; cursor: pointer; color: var(--text); font: inherit;
+  }
+  .flow-box:hover { border-color: var(--accent); }
+  .flow-num {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 700;
+  }
+  .flow-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .flow-body strong { font-size: 1rem; }
+  .flow-desc { font-size: .88rem; color: var(--text); }
+  .flow-tag {
+    margin-left: 10px; padding: 2px 10px; border-radius: 999px; vertical-align: 2px;
+    background: #e8508a; color: #fff; font-size: .75rem; font-weight: 700;
+  }
+  .flow-note {
+    margin-top: 4px; padding: 6px 10px; border-radius: 6px;
+    background: var(--accent-soft); font-size: .85rem; color: var(--text);
+  }
+  .flow-time { font-size: .82rem; font-weight: 700; color: var(--accent); }
+  .flow-list { font-size: .78rem; color: var(--muted); }
+  .flow-go { flex-shrink: 0; font-size: .8rem; color: var(--accent); font-weight: 600; }
+  .flow-arrow { text-align: center; color: var(--muted); font-size: 1.1rem; line-height: 1; padding: 6px 0; }
+  .flow-milestone {
+    align-self: center; padding: 6px 18px; border-radius: 999px;
+    background: var(--ok); color: #fff; font-size: .85rem; font-weight: 700;
+  }
+  .flow-milestone-note { text-align: center; margin-top: 6px; font-size: .85rem; font-weight: 700; color: var(--ok); }
+  .flow-loop { margin-top: 10px; text-align: center; color: var(--muted); font-size: .85rem; }
+  .btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .btns [hidden] { display: none; }
+  .edit-btn, .cancel-btn, .reset-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: .85rem; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+  }
+  .reset-btn { color: var(--muted); }
+  .save-btn {
+    border: none; background: var(--accent); color: #fff; font-weight: 600;
+    font-size: .85rem; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  }
+  .step.edited { color: #fff; background: #3b6fd8; }
+  .step[hidden] { display: none; }
+  .step.point { color: #fff; background: #e8508a; }
+  .divider {
+    display: flex; align-items: center; gap: 12px; margin: 8px 0 24px;
+    color: var(--ok); font-weight: 700; font-size: .9rem;
+  }
+  .divider::before, .divider::after { content: ""; flex: 1; border-top: 2px dashed var(--ok); }
+  .divider span { padding: 4px 14px; border: 2px solid var(--ok); border-radius: 999px; }
+  .editor { padding: 0 16px 14px; }
+  .editor[hidden], pre[hidden] { display: none; }
+  .editor textarea {
+    width: 100%; min-height: 120px; resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; line-height: 1.7;
+    color: var(--text); background: var(--bg);
+    border: 2px solid var(--accent); border-radius: 8px; padding: 12px;
+  }
+  .editor-help { margin: 6px 0 10px; font-size: .78rem; color: var(--muted); }
+  .editor-btns { display: flex; gap: 8px; align-items: center; }
+  .copy-btn {
+    flex-shrink: 0;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: .85rem;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    min-width: 92px;
+  }
+  .copy-btn.done { background: var(--ok); }
+  .caution {
+    margin: 12px 16px; padding: 8px 12px;
+    background: var(--warn-bg); color: var(--warn-text);
+    border-radius: 8px; font-size: .82rem;
+  }
+  pre {
+    margin: 0;
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .82rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .ph { color: #f0c36a; }
+  .var { color: #1e1e24; background: #f0c36a; border-radius: 3px; padding: 0 3px; font-weight: 700; }
+
+  .settings {
+    margin-top: 20px; padding: 14px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end;
+  }
+  .settings .ttl { width: 100%; font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .settings label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); }
+  .settings input {
+    font: inherit; font-size: 1rem; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px;
+  }
+  .settings input[type="number"] { width: 90px; }
+  .settings .preview { font-size: .9rem; color: var(--text); font-weight: 600; }
+  .empty {
+    padding: 20px; text-align: center; color: var(--muted); font-size: .9rem;
+    border: 1px dashed var(--border); border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>引き寄せポケット チャレンジ 返信プロンプト集</h1>
+    <p>ボタン1つでコピー → Claude に貼り付けて使う。上から順番に送る。</p>
+    <div class="settings">
+      <div class="ttl">共通設定（プロンプト内の黄色い部分に反映）</div>
+      <label>開催回
+        <span><input type="number" id="in-kai" min="1"> 回</span>
+      </label>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="panels"></main>
+</div>
+
+<script>
+/* ================================================================
+   プロンプトはここに追加・編集する
+   sections（タブ） > modes（切替ボタン） > groups（見出し） > cards（コピー単位）
+   ================================================================ */
+const sections = [
+  {
+    id: "prework",
+    label: "事前ワーク",
+    desc: "チャレンジ開始前に投稿される事前ワークへのフィードバック",
+    modes: [
+      { label: "初期設定", groups: [{ cards: [] }] },
+      { label: "微調整", groups: [{ cards: [] }] },
+      { label: "投稿", groups: [{ cards: [] }] },
+      { label: "矛盾チェック", groups: [{ cards: [] }] }
+    ]
+  },
+  {
+    id: "day1",
+    label: "Day1 ワーク",
+    desc: "1日目ライブ後のワーク投稿への返信",
+    modes: [
+      { label: "初期設定", groups: [{ cards: [] }] },
+      { label: "微調整", groups: [{ cards: [] }] },
+      { label: "投稿", groups: [{ cards: [] }] },
+      { label: "矛盾チェック", groups: [{ cards: [] }] }
+    ]
+  },
+  {
+    id: "day2",
+    label: "Day2 ワーク",
+    desc: "2日目ライブ後のワーク投稿への返信",
+    modes: [
+      { label: "初期設定", groups: [{ cards: [] }] },
+      { label: "微調整", groups: [{ cards: [] }] },
+      { label: "投稿", groups: [{ cards: [] }] },
+      { label: "矛盾チェック", groups: [{ cards: [] }] }
+    ]
+  },
+  {
+    id: "measure",
+    label: "計測プロンプト",
+    noDate: true,
+    desc: "ワークの提出数と、対応済みの人数を数える",
+    modes: [
+      { label: "計測", groups: [{ cards: [
+                {
+                  title: "今何回目かを伝える",
+                  body: `今{{回}}回目を進行している。`
+                },
+                {
+                  title: "事前ワークの提出数",
+                  body: `デスクトップにある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを新しく読み込んで。
+
+前提として、{{事前ワーク案内日}}の夜に事前ワークの案内をした。
+
+そのワークを提出してくれた人が何人いるか、数を教えて。最新の合計。また、よっしーが対応済みの人の人数も出して`
+                },
+                {
+                  title: "Day1 ワークの提出数",
+                  body: `デスクトップにある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを新しく読み込んで。
+
+前提として、{{Day1案内日}}Day1のライブを開催し最後にワークとして以下の2つをオープンチャットに投稿するようにライブ内で案内をした。
+
+１、Day1の気づきや学びをオープンチャットで投稿する。→もちろん、今日の内容に関する疑問、質問でもOK
+
+２、自分の魂がワクワクすることをオープンチャットで投稿する。→最低1つ。自然に続けられること、夢中になれることなど。例）絵を描くこと、何かを言葉で表現すること、人前で話すこと
+
+そのワークを提出してくれた人が何人いるか、数を教えて。最新の合計。また、よっしーが対応済みの人の人数も出して`
+                },
+                {
+                  title: "Day2 ワークの提出数",
+                  body: `デスクトップにある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを新しく読み込んで。
+
+前提として、{{Day2案内日}}Day2のライブを開催し最後にワークとして以下の2つをオープンチャットに投稿するようにライブ内で案内をした。
+
+①今日の気づき、学びをオープンチャットでシェア→もちろん、今日の内容に関する疑問、質問でもOKです！
+
+②「お金の循環」を止めている4.5次元警察を言語化してシェア（最低1つ。複数回答可）→思い付かない人は「お金の循環を止めている4.5次元警察の正体を引き寄せます！」と宣言オーダーをしましょう！
+
+そのワークを提出してくれた人が何人いるか、数を教えて。最新の合計。また、よっしーが対応済みの人の人数も出して`
+                }
+              ] }] }
+    ]
+  },
+  {
+    id: "docs",
+    label: "資料",
+    noDate: true,
+    desc: "セミナースライドと参加特典のリンク",
+    modes: [
+      {
+        label: "資料",
+        groups: [
+          { heading: "セミナースライド", cards: [] },
+          { heading: "参加特典", cards: [] }
+        ]
+      }
+    ]
+  }
+];
+
+/* ================= 以下は描画ロジック（触らなくてOK） ================= */
+const tabsEl = document.getElementById("tabs");
+const panelsEl = document.getElementById("panels");
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---- 変数（開催回＝共通／ワーク案内日＝タブごと） ---- */
+const DEFAULT_KAI = "5";
+const DEFAULT_DATES = { prework: "2026-11-27", day1: "2026-11-30", day2: "2026-12-03" };
+const inKai = document.getElementById("in-kai");
+function load(k) { try { return localStorage.getItem("pp-" + k); } catch (e) { return null; } }
+function save(k, v) { try { localStorage.setItem("pp-" + k, v); } catch (e) {} }
+inKai.value = load("kai") || DEFAULT_KAI;
+const dates = {};
+sections.forEach(s => { const v = load("date-" + s.id); dates[s.id] = v !== null ? v : (DEFAULT_DATES[s.id] || ""); });
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  const w = "日月火水木金土"[new Date(y, m - 1, d).getDay()];
+  return `${m}月${d}日(${w})`;
+}
+/* モードごとのカレンダー（{{キー}} → 11/19、{{キー:年}} → 2026年11月19日） */
+const extraDates = {};
+sections.forEach(sec => sec.modes.forEach(m => {
+  if (!m.dateField) return;
+  const v = load("date-x-" + m.dateField.key);
+  extraDates[m.dateField.key] = v !== null ? v : (m.dateField.def || "");
+}));
+const fmtMD = iso => { if (!iso) return ""; const [, m, d] = iso.split("-").map(Number); return `${m}/${d}`; };
+const fmtYMD = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${y}年${m}月${d}日`; };
+function lookup(k, f, secId) {
+  if (k === "回") return inKai.value || "";
+  if (k === "案内日") return fmtDate(dates[secId]) || "（案内日未設定）";
+  const linked = { "事前ワーク案内日": "prework", "Day1案内日": "day1", "Day2案内日": "day2" }[k];
+  if (linked) return fmtDate(dates[linked]) || "（案内日未設定）";
+  if (k in extraDates) return (f === "年" ? fmtYMD : fmtMD)(extraDates[k]) || "（日付未設定）";
+  return null;
+}
+const VAR_RE = /\{\{([^}:]+)(?::([^}]+))?\}\}/g;
+/* [[テキスト]] = 表示だけマーカー（コピー時は括弧を外す） */
+const MARK_RE = /\[\[(.+?)\]\]/g;
+const fill = (s, secId) => s.replace(VAR_RE, (m, k, f) => { const v = lookup(k, f, secId); return v === null ? m : v; }).replace(MARK_RE, "$1");
+const highlight = (s, secId) => esc(s)
+  .replace(MARK_RE, '<span class="var">$1</span>')
+  .replace(VAR_RE, (m, k, f) => { const v = lookup(k, f, secId); return v === null ? `<span class="ph">${m}</span>` : `<span class="var">${esc(v)}</span>`; });
+
+const pres = [];
+const previews = {};
+function refresh() {
+  Object.entries(previews).forEach(([id, el]) => el.textContent = dates[id] ? "→ " + fmtDate(dates[id]) : "");
+  pres.forEach(st => { if (st.el.isConnected) st.el.innerHTML = highlight(st.body, st.secId); });
+}
+inKai.addEventListener("input", () => { save("kai", inKai.value); refresh(); });
+
+function renderCard(p, secId, key) {
+  const storeKey = "body-" + key;
+  const savedBody = load(storeKey);
+  const st = { body: savedBody !== null ? savedBody : p.body, secId, el: null };
+  pres.push(st);
+
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-head">
+      <div>
+        ${p.step ? `<span class="step">${esc(p.step)}</span>` : ""}${p.sample ? `<span class="step sample">サンプル</span>` : ""}${p.point ? `<span class="step point">ポイント</span>` : ""}<span class="step edited" hidden>編集済み</span>
+        <h3>${esc(p.title)}</h3>
+        ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
+      </div>
+      <div class="btns">
+        <button class="edit-btn">編集</button>
+        <button class="copy-btn">コピー</button>
+      </div>
+    </div>
+    <pre></pre>
+    <div class="editor" hidden>
+      <textarea spellcheck="false"></textarea>
+      <div class="editor-help">{{回}} = 開催回が入る ／ [[ ]] で囲むとマーカー（コピー時は消える）</div>
+      <div class="editor-btns">
+        <button class="reset-btn">元の文面に戻す</button>
+        <span style="flex:1"></span>
+        <button class="cancel-btn">キャンセル</button>
+        <button class="save-btn">保存</button>
+      </div>
+    </div>
+    ${p.caution ? `<div class="caution">＊${esc(p.caution)}</div>` : ""}
+  `;
+  const pre = card.querySelector("pre");
+  const editor = card.querySelector(".editor");
+  const ta = card.querySelector("textarea");
+  const editBtn = card.querySelector(".edit-btn");
+  const copyBtn = card.querySelector(".copy-btn");
+  const editedTag = card.querySelector(".edited");
+  st.el = pre;
+
+  const draw = () => {
+    pre.innerHTML = highlight(st.body, secId);
+    editedTag.hidden = st.body === p.body;
+  };
+  const autoSize = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 4, 600) + "px"; };
+  const close = () => { editor.hidden = true; pre.hidden = false; editBtn.hidden = false; copyBtn.hidden = false; };
+
+  editBtn.addEventListener("click", () => {
+    ta.value = st.body;
+    editor.hidden = false; pre.hidden = true; editBtn.hidden = true; copyBtn.hidden = true;
+    autoSize(); ta.focus();
+  });
+  ta.addEventListener("input", autoSize);
+  card.querySelector(".cancel-btn").addEventListener("click", close);
+  card.querySelector(".save-btn").addEventListener("click", () => {
+    st.body = ta.value;
+    if (st.body === p.body) { try { localStorage.removeItem("pp-" + storeKey); } catch (e) {} }
+    else save(storeKey, st.body);
+    draw(); close();
+  });
+  const resetBtn = card.querySelector(".reset-btn");
+  let resetArmed = false;
+  resetBtn.addEventListener("click", () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.textContent = "もう一度押すと戻ります";
+      setTimeout(() => { resetArmed = false; resetBtn.textContent = "元の文面に戻す"; }, 3000);
+      return;
+    }
+    resetArmed = false;
+    resetBtn.textContent = "元の文面に戻す";
+    st.body = p.body;
+    try { localStorage.removeItem("pp-" + storeKey); } catch (e) {}
+    draw(); close();
+  });
+  copyBtn.addEventListener("click", () => copy(fill(st.body, secId), copyBtn));
+
+  draw();
+  return card;
+}
+
+sections.forEach(sec => {
+  const tab = document.createElement("button");
+  tab.textContent = sec.label;
+  tab.setAttribute("role", "tab");
+  tab.dataset.target = sec.id;
+  tabsEl.appendChild(tab);
+
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  panel.id = sec.id;
+  panel.innerHTML = `
+    <div class="panel-head"><h2>${esc(sec.label)}</h2><p>${esc(sec.desc || "")}</p></div>
+    ${sec.noDate ? "" : `<div class="settings" style="margin:0 0 20px">
+      <label>${esc(sec.label)}の案内日
+        <input type="date" value="${esc(dates[sec.id])}">
+      </label>
+      <span class="preview"></span>
+    </div>`}`;
+  const dIn = panel.querySelector('input[type="date"]');
+  if (dIn) {
+    previews[sec.id] = panel.querySelector(".preview");
+    dIn.addEventListener("input", () => { dates[sec.id] = dIn.value; save("date-" + sec.id, dIn.value); refresh(); });
+  }
+
+  let seg = null;
+  if (sec.modes.length > 1) {
+    seg = document.createElement("div");
+    seg.className = "seg";
+    panel.appendChild(seg);
+  }
+
+  function selectMode(j) {
+    if (seg) seg.querySelectorAll("button").forEach((x, k) => x.classList.toggle("on", k === j));
+    panel.querySelectorAll(".mode").forEach((m, k) => m.hidden = k !== j);
+  }
+
+  sec.modes.forEach((mode, j) => {
+    const modeEl = document.createElement("div");
+    modeEl.className = "mode";
+    modeEl.hidden = j !== 0;
+
+    if (mode.linkGroups) {
+      mode.linkGroups.forEach(g => {
+        const groupEl = document.createElement("div");
+        groupEl.className = "group";
+        groupEl.innerHTML = `<div class="group-head"><h4>${esc(g.heading)}</h4>${g.sortable ? `<div class="sort-toggle"><button data-dir="desc">最新順</button><button data-dir="asc">古い順</button></div>` : ""}</div>`;
+        const list = document.createElement("div");
+        list.className = "link-list";
+        const roundOf = l => parseInt((l.tag || "").match(/\d+/)?.[0] || "0", 10);
+        const sortKey = "sort-" + g.heading;
+        const draw = dir => {
+          const items = g.sortable ? [...g.links].sort((a, b) => dir === "asc" ? roundOf(a) - roundOf(b) : roundOf(b) - roundOf(a)) : g.links;
+          list.innerHTML = "";
+          items.forEach(l => list.appendChild(makeRow(l)));
+          groupEl.querySelectorAll(".sort-toggle button").forEach(b => b.classList.toggle("on", b.dataset.dir === dir));
+        };
+        groupEl.querySelectorAll(".sort-toggle button").forEach(b => b.addEventListener("click", () => { save(sortKey, b.dataset.dir); draw(b.dataset.dir); }));
+        const makeRow = l => {
+          const row = document.createElement("div");
+          row.className = "link-row";
+          row.innerHTML = `
+            <a href="${esc(l.url)}" target="_blank" rel="noopener">
+              <strong>${esc(l.label)}</strong>
+              <span>${esc(new URL(l.url).hostname)}${l.tag ? `<em class="link-tag">${esc(l.tag)}</em>` : ""}</span>
+            </a>
+            <button class="edit-btn">URLコピー</button>`;
+          const b = row.querySelector("button");
+          b.addEventListener("click", () => copy(l.url, b, "URLコピー"));
+          return row;
+        };
+        draw(load(sortKey) || "asc");
+        groupEl.appendChild(list);
+        modeEl.appendChild(groupEl);
+      });
+    }
+
+    if (mode.link) {
+      modeEl.insertAdjacentHTML("beforeend", `<a class="doc-link" href="${esc(mode.link)}" target="_blank" rel="noopener">📄 Googleドキュメントを開く<span>${esc(mode.link)}</span></a>`);
+    }
+
+    if (mode.dateField) {
+      const df = mode.dateField;
+      const box = document.createElement("div");
+      box.className = "settings";
+      box.style.margin = "0 0 20px";
+      box.innerHTML = `<label>${esc(df.label)}<input type="date" value="${esc(extraDates[df.key])}"></label><span class="preview"></span>`;
+      const inp = box.querySelector("input");
+      const pv = box.querySelector(".preview");
+      const show = () => pv.textContent = extraDates[df.key] ? "→ " + fmtDate(extraDates[df.key]) : "";
+      inp.addEventListener("input", () => { extraDates[df.key] = inp.value; save("date-x-" + df.key, inp.value); show(); refresh(); });
+      show();
+      modeEl.appendChild(box);
+    }
+
+    if (mode.overview) {
+      const flow = document.createElement("div");
+      flow.className = "flow";
+      let n = 0;
+      mode.overview.forEach(item => {
+        if (item.milestone) {
+          flow.insertAdjacentHTML("beforeend", `<div class="flow-arrow">↓</div><div class="flow-milestone">${esc(item.milestone)}</div>${item.note ? `<div class="flow-milestone-note">${esc(item.note)}</div>` : ""}`);
+        } else if (item.loop) {
+          flow.insertAdjacentHTML("beforeend", `<div class="flow-loop">${esc(item.loop)}</div>`);
+        } else {
+          const k = sec.modes.findIndex(m => m.label === item.mode);
+          const m = sec.modes[k];
+          const titles = (m.groups || []).flatMap(g => g.cards).filter(c => !c.sample).map(c => c.title);
+          if (n > 0) flow.insertAdjacentHTML("beforeend", '<div class="flow-arrow">↓</div>');
+          const box = document.createElement("button");
+          box.className = "flow-box";
+          box.innerHTML = `
+            <span class="flow-num">${++n}</span>
+            <span class="flow-body">
+              <strong>${esc(m.label)}${item.tag ? `<span class="flow-tag">${esc(item.tag)}</span>` : ""}</strong>
+              ${m.desc ? `<span class="flow-desc">${esc(m.desc)}</span>` : ""}
+              ${item.note ? `<span class="flow-note">${esc(item.note)}</span>` : ""}
+              ${item.time ? `<span class="flow-time">所要時間：${esc(item.time)}</span>` : ""}
+            </span>
+            <span class="flow-go">開く →</span>`;
+          box.addEventListener("click", () => selectMode(k));
+          flow.appendChild(box);
+        }
+      });
+      modeEl.appendChild(flow);
+    }
+
+    (mode.groups || []).forEach(g => {
+      const groupEl = document.createElement("div");
+      groupEl.className = "group";
+      if (g.heading) groupEl.innerHTML = `<div class="group-head"><h4>${esc(g.heading)}</h4>${g.sub ? `<span>${esc(g.sub)}</span>` : ""}</div>`;
+      if (g.cards.length) g.cards.forEach(c => {
+        if (c.divider) groupEl.insertAdjacentHTML("beforeend", `<div class="divider"><span>✓ ${esc(c.divider)}</span></div>`);
+        else groupEl.appendChild(renderCard(c, sec.id, `${sec.id}|${mode.label}|${c.title}`));
+      });
+      else groupEl.insertAdjacentHTML("beforeend", '<div class="empty">まだありません</div>');
+      modeEl.appendChild(groupEl);
+    });
+    panel.appendChild(modeEl);
+
+    if (seg) {
+      const b = document.createElement("button");
+      b.textContent = mode.label;
+      if (j === 0) b.classList.add("on");
+      b.addEventListener("click", () => selectMode(j));
+      seg.appendChild(b);
+    }
+  });
+
+  panelsEl.appendChild(panel);
+});
+
+
+function activate(id) {
+  tabsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.target === id));
+  panelsEl.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === id));
+  try { localStorage.setItem("pp-tab", id); } catch (e) {}
+}
+tabsEl.addEventListener("click", e => { if (e.target.dataset.target) activate(e.target.dataset.target); });
+
+let saved = null;
+try { saved = localStorage.getItem("pp-tab"); } catch (e) {}
+activate(sections.some(s => s.id === saved) ? saved : sections[0].id);
+refresh();
+
+async function copy(text, btn, label = "コピー") {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  btn.textContent = "コピー済み ✓";
+  btn.classList.add("done");
+  setTimeout(() => { btn.textContent = label; btn.classList.remove("done"); }, 1500);
+}
+</script>
+</body>
+</html>

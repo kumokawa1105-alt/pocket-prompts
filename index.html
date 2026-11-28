@@ -162,6 +162,17 @@
     color: var(--accent); background: var(--accent-soft);
   }
   .link-row .edit-btn.done { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .checklist {
+    margin-bottom: 20px; padding: 14px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .checklist-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .checklist-head h4 { margin: 0; font-size: 1rem; }
+  .checklist-head .edit-btn { font-size: .78rem; padding: 4px 10px; }
+  .checklist label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: .92rem; }
+  .checklist input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .checklist input:checked + span { color: var(--muted); text-decoration: line-through; }
   .doc-link {
     display: flex; flex-direction: column; gap: 2px; margin-bottom: 20px;
     padding: 12px 16px; border-radius: 12px; text-decoration: none;
@@ -329,9 +340,9 @@ const sections = [
                 title: "過去回の型を把握させる",
                 body: `今{{回}}回目やっている。
 
-まず、デスクトップにある[LINE]第2回 引き寄せポケット作成チャレンジ.txtを読み込んで。よっしーが、「本当に実現したい理想の人生」を言語化してもらうワークを投稿して、参加者が提出してくれた事前ワークへ個別コメントをしていると思う。
+まず、デスクトップにあるトーク履歴というフォルダ内にある[LINE]第2回 引き寄せポケット作成チャレンジ.txtと[LINE]第4回 引き寄せポケット作成チャレンジ.txtを読み込んで。よっしーが、「本当に実現したい理想の人生」を言語化してもらうワークを投稿して、参加者が提出してくれた事前ワークへ個別コメントをしていると思う。
 
-その個別コメントの回答の型を今回の{{回}}回目でも採用したいので、まずは[LINE]第2回 引き寄せポケット作成チャレンジ.txtを読み込んで。`
+その個別コメントの回答の型を今回の{{回}}回目でも採用したいので、まずは[LINE]第2回 引き寄せポケット作成チャレンジ.txtと[LINE]第4回 引き寄せポケット作成チャレンジ.txtを読み込んで。`
               },
               {
                 step: "STEP 3",
@@ -346,12 +357,60 @@ const sections = [
 あと、[[今日の夜]]に投稿する予定。1回につき20人までしかメンションできないので、それも考慮して。複数通になっていい。
 
 それと最後にメンションしたリストと合計人数も教えて。`
+              },
+              {
+                step: "STEP 5",
+                title: "txtファイルで出させる",
+                body: `デスクトップにtxtファイルで出して`
               }
             ]
           }
         ]
       },
-      { label: "微調整", groups: [{ cards: [] }] },
+      {
+        label: "微調整",
+        checklist: ["「褒め」を「教え」に変える", "締めのバリエーション", "全員に同じ熱量を配らない（A / B / C）", "5人に1人は「質問で終える」", "他の参加者と繋げる", "ポケットと接続させる"],
+        groups: [
+          {
+            cards: [
+              {
+                title: "締めのバリエーション確認",
+                body: `いいね！デスクトップにあるよっしー事前ワークフィードバック_要件定義書.mdにある以下の締めのバリエーションをちゃんと反映できている？
+
+- 引き寄せにいきましょう / 引き寄せていきましょう
+- 叶えていきましょう / 全部セットで叶えていきましょう
+- 実現しにいきましょう / 取りにいきましょう / 取り戻しにいきましょう
+- 作っていきましょう / 描ききりましょう / 手繰り寄せましょう
+- 育てていきましょう / 答え合わせしましょう / 今から、いっちゃいましょう`
+              },
+              {
+                title: "「褒め」を「教え」に変える確認",
+                body: `いいね！デスクトップにあるよっしー事前ワークフィードバック_要件定義書.mdを読み込んで。以下の投稿だけど、要件定義書に書かれている「褒め」を「教え」に変えるを反映できている？できていればOK。`
+              },
+              {
+                title: "5人に1人は「質問で終える」確認",
+                body: `いいね！デスクトップにあるよっしー事前ワークフィードバック_要件定義書.mdを読み込んで。以下の投稿だけど、要件定義書に書かれている5人に1人は「質問で終える」を反映できている？できていればOK。`
+              },
+              {
+                title: "質問の人にポケットとの繋がりを入れる",
+                body: `いいね！デスクトップにあるトーク履歴というフォルダ内にある[LINE] 第4回 お金の引き寄せポケット作成チャレ...のトーク.txtを参考に、質問の人はなぜ、それがポケットとどう繋がるかを入れて欲しい。無理に入れなくてもいい。できていればOK。`
+              },
+              {
+                title: "熱量 A / B / C の確認",
+                body: `いいね！デスクトップにあるよっしー事前ワークフィードバック_要件定義書.mdを読み込んで。以下の投稿だけど、要件定義書に書かれている全員に同じ熱量を配らない（A / B / C）を反映できている？できていればOK。`
+              },
+              {
+                title: "締めの記号と絵文字のルール",
+                body: `いいね！締めの文章だけど、5人に1人✨で終わらせて。それ以外は！にして。できていればOK。意味わかる？あと、個別コメントでそれ以外の絵文字は使わないで。`
+              },
+              {
+                title: "他の参加者と繋げる確認",
+                body: `いいね！デスクトップにあるよっしー事前ワークフィードバック_要件定義書.mdを読み込んで。以下の投稿だけど、要件定義書に書かれている他の参加者と繋げるを反映できている？できていればOK。`
+              }
+            ]
+          }
+        ]
+      },
       { label: "投稿", groups: [{ cards: [] }] },
       { label: "矛盾チェック", groups: [{ cards: [] }] }
     ]
@@ -656,6 +715,17 @@ sections.forEach(sec => {
 
     if (mode.link) {
       modeEl.insertAdjacentHTML("beforeend", `<a class="doc-link" href="${esc(mode.link)}" target="_blank" rel="noopener">📄 Googleドキュメントを開く<span>${esc(mode.link)}</span></a>`);
+    }
+
+    if (mode.checklist) {
+      const box = document.createElement("div");
+      box.className = "checklist";
+      const ck = i => `check-${sec.id}-${mode.label}-${i}`;
+      box.innerHTML = `<div class="checklist-head"><h4>チェックリスト</h4><button class="edit-btn">チェックを外す</button></div>` +
+        mode.checklist.map((t, i) => `<label><input type="checkbox" data-i="${i}"${load(ck(i)) === "1" ? " checked" : ""}><span>${esc(t)}</span></label>`).join("");
+      box.querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => save(ck(inp.dataset.i), inp.checked ? "1" : "0")));
+      box.querySelector("button").addEventListener("click", () => box.querySelectorAll("input").forEach(inp => { inp.checked = false; save(ck(inp.dataset.i), "0"); }));
+      modeEl.appendChild(box);
     }
 
     if (mode.dateField) {

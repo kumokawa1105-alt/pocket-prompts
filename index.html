@@ -150,6 +150,8 @@
   .link-row a:hover strong { color: var(--accent); text-decoration: underline; }
   .link-row a span { font-size: .75rem; color: var(--muted); }
   .link-row .edit-btn { flex-shrink: 0; }
+  .choice-toggle { margin-left: 0 !important; margin-top: 2px; }
+  .choice-toggle button { font-size: .88rem; padding: 6px 14px; }
   .sort-toggle { margin-left: auto; display: flex; gap: 4px; }
   .sort-toggle button {
     border: 1px solid var(--border); background: var(--surface); color: var(--muted);
@@ -577,6 +579,7 @@ const sections = [
     modes: [
       {
         label: "未投稿の人",
+        choice: { key: "ワーク", label: "対象のワーク", options: ["事前ワーク", "Day1のワーク", "Day2のワーク"] },
         link: "https://docs.google.com/document/d/18OnX8MzlX45bHh2gnhentyERRlsWii-sp39X-oYA1J4/edit?tab=t.4vx4wzkgwkq9#heading=h.jh5cdunh2j1t",
         groups: [
           {
@@ -585,7 +588,7 @@ const sections = [
                 title: "未投稿の人へのメッセージを作らせる",
                 body: `デスクトップにある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを読み込んで。
 
-まだ事前ワークを提出していない人をメンションしてワークの投稿を促したいのでメッセージを作成して。とはいえ、1通に20人までしかメンションできないのと、全員メンションしているとキリがないので、何かしたら1度チャットに投稿したことある人は外して、まだ1度も投稿したことがないかつ事前ワークを投稿していない人で。
+まだ{{ワーク}}を提出していない人をメンションしてワークの投稿を促したいのでメッセージを作成して。とはいえ、1通に20人までしかメンションできないのと、全員メンションしているとキリがないので、何かしたら1度チャットに投稿したことある人は外して、まだ1度も投稿したことがないかつ{{ワーク}}を投稿していない人で。
 
 内容は、以下を参考にして。
 
@@ -818,6 +821,13 @@ sections.forEach(sec => sec.modes.forEach(m => {
   const v = load("date-x-" + m.dateField.key);
   extraDates[m.dateField.key] = v !== null ? v : (m.dateField.def || "");
 }));
+/* モードごとの選択肢（{{キー}} → 選んだ文言） */
+const choices = {};
+sections.forEach(sec => sec.modes.forEach(m => {
+  if (!m.choice) return;
+  const v = load("choice-" + m.choice.key);
+  choices[m.choice.key] = m.choice.options.includes(v) ? v : m.choice.options[0];
+}));
 const fmtMD = iso => { if (!iso) return ""; const [, m, d] = iso.split("-").map(Number); return `${m}/${d}`; };
 const fmtYMD = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${y}年${m}月${d}日`; };
 function lookup(k, f, secId) {
@@ -825,6 +835,7 @@ function lookup(k, f, secId) {
   if (k === "案内日") return fmtDate(dates[secId]) || "（案内日未設定）";
   const linked = { "事前ワーク案内日": "prework", "Day1案内日": "day1", "Day2案内日": "day2" }[k];
   if (linked) return fmtDate(dates[linked]) || "（案内日未設定）";
+  if (k in choices) return choices[k];
   if (k in extraDates) return (f === "年" ? fmtYMD : fmtMD)(extraDates[k]) || "（日付未設定）";
   return null;
 }
@@ -1014,6 +1025,21 @@ sections.forEach(sec => {
         mode.checklist.map((t, i) => `<label><input type="checkbox" data-i="${i}"${load(ck(i)) === "1" ? " checked" : ""}><span>${esc(t)}</span></label>`).join("");
       box.querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => save(ck(inp.dataset.i), inp.checked ? "1" : "0")));
       box.querySelector("button").addEventListener("click", () => box.querySelectorAll("input").forEach(inp => { inp.checked = false; save(ck(inp.dataset.i), "0"); }));
+      modeEl.appendChild(box);
+    }
+
+    if (mode.choice) {
+      const ch = mode.choice;
+      const box = document.createElement("div");
+      box.className = "settings";
+      box.style.margin = "0 0 20px";
+      box.innerHTML = `<label>${esc(ch.label)}<span class="sort-toggle choice-toggle">${ch.options.map(o => `<button data-v="${esc(o)}">${esc(o)}</button>`).join("")}</span></label>`;
+      const mark = () => box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === choices[ch.key]));
+      box.querySelectorAll("button").forEach(b => b.addEventListener("click", e => {
+        e.preventDefault();
+        choices[ch.key] = b.dataset.v; save("choice-" + ch.key, b.dataset.v); mark(); refresh();
+      }));
+      mark();
       modeEl.appendChild(box);
     }
 

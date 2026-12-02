@@ -150,6 +150,10 @@
   .link-row a:hover strong { color: var(--accent); text-decoration: underline; }
   .link-row a span { font-size: .75rem; color: var(--muted); }
   .link-row .edit-btn { flex-shrink: 0; }
+  .card-choice {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    padding: 0 16px 12px; font-size: .82rem; color: var(--muted);
+  }
   .choice-toggle { margin-left: 0 !important; margin-top: 2px; }
   .choice-toggle button { font-size: .88rem; padding: 6px 14px; }
   .sort-toggle { margin-left: auto; display: flex; gap: 4px; }
@@ -457,13 +461,13 @@ const sections = [
       },
       {
         label: "矛盾チェック",
-        choice: { key: "場所", label: "トーク履歴の場所（STEP 1）", options: ["デスクトップ", "ダウンロード"] },
         groups: [
           {
             cards: [
               {
                 step: "STEP 1",
                 title: "トーク履歴を読み込ませてチェック依頼",
+                choice: { key: "場所", label: "トーク履歴の場所", options: ["デスクトップ", "ダウンロード"] },
                 body: `{{場所}}にある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを読み込んで。
 
 以下の投稿だけど、問題ないか、矛盾がないか、間違いがないか、チェックして。
@@ -599,13 +603,13 @@ const sections = [
       },
       {
         label: "矛盾チェック",
-        choice: { key: "場所", label: "トーク履歴の場所（STEP 1）", options: ["デスクトップ", "ダウンロード"] },
         groups: [
           {
             cards: [
               {
                 step: "STEP 1",
                 title: "トーク履歴を読み込ませてチェック依頼",
+                choice: { key: "場所", label: "トーク履歴の場所", options: ["デスクトップ", "ダウンロード"] },
                 body: `{{場所}}にある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを読み込んで。
 
 以下の投稿だけど、問題ないか、矛盾がないか、間違いがないか、チェックして。
@@ -966,11 +970,27 @@ sections.forEach(sec => sec.modes.forEach(m => {
 /* モードごとの選択肢（{{キー}} → 選んだ文言） */
 const choices = {};
 const choiceMarks = {};
+const initChoice = c => {
+  if (!c || c.key in choices) return;
+  const v = load("choice-" + c.key);
+  choices[c.key] = c.options.includes(v) ? v : c.options[0];
+};
 sections.forEach(sec => sec.modes.forEach(m => {
-  if (!m.choice) return;
-  const v = load("choice-" + m.choice.key);
-  choices[m.choice.key] = m.choice.options.includes(v) ? v : m.choice.options[0];
+  initChoice(m.choice);
+  (m.groups || []).forEach(g => (g.cards || []).forEach(c => initChoice(c.choice)));
 }));
+function choiceBox(ch) {
+  const box = document.createElement("div");
+  box.className = "card-choice";
+  box.innerHTML = `<span>${esc(ch.label)}</span><span class="sort-toggle choice-toggle">${ch.options.map(o => `<button data-v="${esc(o)}">${esc(o)}</button>`).join("")}</span>`;
+  const mark = () => box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === choices[ch.key]));
+  (choiceMarks[ch.key] = choiceMarks[ch.key] || []).push(mark);
+  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    choices[ch.key] = b.dataset.v; save("choice-" + ch.key, b.dataset.v); choiceMarks[ch.key].forEach(f => f()); refresh();
+  }));
+  mark();
+  return box;
+}
 const fmtMD = iso => { if (!iso) return ""; const [, m, d] = iso.split("-").map(Number); return `${m}/${d}`; };
 const fmtYMD = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${y}年${m}月${d}日`; };
 function lookup(k, f, secId) {
@@ -1031,6 +1051,7 @@ function renderCard(p, secId, key) {
     </div>
     ${p.caution ? `<div class="caution">＊${esc(p.caution)}</div>` : ""}
   `;
+  if (p.choice) card.querySelector("pre").before(choiceBox(p.choice));
   const pre = card.querySelector("pre");
   const editor = card.querySelector(".editor");
   const ta = card.querySelector("textarea");

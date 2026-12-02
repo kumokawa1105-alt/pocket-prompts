@@ -457,13 +457,14 @@ const sections = [
       },
       {
         label: "矛盾チェック",
+        choice: { key: "場所", label: "トーク履歴の場所（STEP 1）", options: ["デスクトップ", "ダウンロード"] },
         groups: [
           {
             cards: [
               {
                 step: "STEP 1",
                 title: "トーク履歴を読み込ませてチェック依頼",
-                body: `デスクトップにある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを読み込んで。
+                body: `{{場所}}にある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを読み込んで。
 
 以下の投稿だけど、問題ないか、矛盾がないか、間違いがないか、チェックして。
 
@@ -598,13 +599,14 @@ const sections = [
       },
       {
         label: "矛盾チェック",
+        choice: { key: "場所", label: "トーク履歴の場所（STEP 1）", options: ["デスクトップ", "ダウンロード"] },
         groups: [
           {
             cards: [
               {
                 step: "STEP 1",
                 title: "トーク履歴を読み込ませてチェック依頼",
-                body: `デスクトップにある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを読み込んで。
+                body: `{{場所}}にある[LINE] 第{{回}}回 お金の引き寄せポケット作成チャレ...のトーク.txtを読み込んで。
 
 以下の投稿だけど、問題ないか、矛盾がないか、間違いがないか、チェックして。
 
@@ -963,6 +965,7 @@ sections.forEach(sec => sec.modes.forEach(m => {
 }));
 /* モードごとの選択肢（{{キー}} → 選んだ文言） */
 const choices = {};
+const choiceMarks = {};
 sections.forEach(sec => sec.modes.forEach(m => {
   if (!m.choice) return;
   const v = load("choice-" + m.choice.key);
@@ -1175,9 +1178,10 @@ sections.forEach(sec => {
       box.style.margin = "0 0 20px";
       box.innerHTML = `<label>${esc(ch.label)}<span class="sort-toggle choice-toggle">${ch.options.map(o => `<button data-v="${esc(o)}">${esc(o)}</button>`).join("")}</span></label>`;
       const mark = () => box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === choices[ch.key]));
+      (choiceMarks[ch.key] = choiceMarks[ch.key] || []).push(mark);
       box.querySelectorAll("button").forEach(b => b.addEventListener("click", e => {
         e.preventDefault();
-        choices[ch.key] = b.dataset.v; save("choice-" + ch.key, b.dataset.v); mark(); refresh();
+        choices[ch.key] = b.dataset.v; save("choice-" + ch.key, b.dataset.v); choiceMarks[ch.key].forEach(f => f()); refresh();
       }));
       mark();
       modeEl.appendChild(box);
